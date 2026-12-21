@@ -124,6 +124,8 @@ class PolicyServiceTest {
         PolicyResponse result = policyService.getPolicyById(1L);
         assertThat(result.getId())
                 .isEqualTo(1L);
+    verifyNoInteractions(policyRepository);
+
     }
 
     @Test
@@ -162,21 +164,13 @@ class PolicyServiceTest {
                 .createdBy("admin")
                 .build();
 
-        when(policyRepository.findById(1L))
-                .thenReturn(Optional.of(policy));
+        when(policyRepository.findById(1L)).thenReturn(Optional.of(policy));
 
-        when(policyRepository.save(policy))
-                .thenReturn(policy);
-        when(policyMapper.mapToPolicyResponseDto(policy))
-                .thenReturn(
-                        PolicyResponse.builder()
-                                .status(PolicyStatus.APPROVED)
-                                .build());
+        when(policyRepository.save(policy)).thenReturn(policy);
+        when(policyMapper.mapToPolicyResponseDto(policy)).thenReturn(PolicyResponse.builder().status(PolicyStatus.APPROVED).build());
         PolicyResponse result = policyService.approvePolicy(1L);
-        assertThat(result.getStatus())
-                .isEqualTo(PolicyStatus.APPROVED);
-        verify(eventPublisher)
-                .publish(any(PolicyEvent.class));
+        assertThat(result.getStatus()).isEqualTo(PolicyStatus.APPROVED);
+        verify(eventPublisher).publish(any(PolicyEvent.class));
     }
     @Test
     void rejectPolicy_ShouldUpdateStatusToRejected() {
@@ -218,6 +212,7 @@ class PolicyServiceTest {
         assertThatThrownBy(() -> policyService.getPolicyById(99L))
                 .isInstanceOf(RuntimeException.class)
                 .hasMessage("Policy not found with id: 99");
+        verifyNoInteractions(policyMapper);
     }
 
     @Test

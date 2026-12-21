@@ -16,7 +16,7 @@ public class PolicyEventConsumerKafka {
     private static final Logger logger =
             LoggerFactory.getLogger(PolicyEventConsumerKafka.class);
 
-    @KafkaListener(topics = KafkaTopics.POLICY_EVENTS_TOPIC)
+    @KafkaListener(topics = KafkaTopics.POLICY_EVENTS_TOPIC, groupId = "audit-service")
     public void consume(PolicyEvent event){
 
         logger.info("Received policy event is : {}", event);
